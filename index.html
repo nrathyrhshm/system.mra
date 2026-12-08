@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10b981" />
+  <title>MRA Pro Team — HR & Payroll App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #060b14;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(16, 185, 129, 0.18) 0px, transparent 48%),
+        radial-gradient(at 88% 15%, rgba(20, 184, 166, 0.14) 0px, transparent 45%),
+        radial-gradient(at 50% 95%, rgba(6, 78, 59, 0.22) 0px, transparent 55%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-panel:hover {
+      border-color: rgba(16, 185, 129, 0.32);
+      box-shadow: 0 24px 50px -20px rgba(16, 185, 129, 0.14), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, #10b981 0%, #0d9488 100%);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 10px 24px -8px rgba(16, 185, 129, 0.55);
+    }
+    .nav-item.active i {
+      color: #ffffff;
+    }
+    .mobile-nav.active {
+      color: #34d399;
+      font-weight: 700;
+    }
+    .dark-input {
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #f8fafc;
+    }
+    .dark-input:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+    @media print {
+      html, body {
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: 100% !important;
+        overflow: hidden !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #app-shell,
+      .no-print {
+        display: none !important;
+      }
+      #payslip-modal {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        background: #ffffff !important;
+        backdrop-filter: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #payslip-card {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1.5px solid #0f172a !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        border-radius: 6px !important;
+        padding: 14px 18px !important;
+        margin: 0 auto !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #payslip-card * {
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      #payslip-card .slip-logo-img {
+        background: #ffffff !important;
+      }
+      #payslip-card .slip-accent {
+        color: #047857 !important;
+      }
+      #payslip-card .slip-deduct {
+        color: #be123c !important;
+      }
+      #payslip-card .slip-total-row {
+        background: #ecfdf5 !important;
+        border-top: 1.5px solid #0f172a !important;
+        border-bottom: 1.5px solid #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased pb-20 lg:pb-0">
+  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="no-print hidden lg:flex w-72 bg-slate-950/80 backdrop-blur-xl border-r border-slate-800/80 flex-shrink-0 flex-col justify-between">
+      <div>
+        <!-- Brand Header with MRA Logo -->
+        <div class="p-5 border-b border-slate-800/80 space-y-2.5">
+          <div class="bg-white rounded-xl px-3 py-2 flex items-center justify-center border border-slate-200 shadow-sm">
+            <img src="logo.jpeg" alt="MRA Pro Team Logo" class="mra-brand-logo h-11 w-auto object-contain" onerror="handleLogoError(this)" />
+          </div>
+          <div class="flex items-center justify-between px-1">
+            <div>
+              <h1 class="font-extrabold text-white text-sm tracking-tight leading-tight">MRA Pro Team</h1>
+              <p id="sidebar-subtitle" class="text-[11px] text-emerald-400 font-semibold mt-0.5">Staff Self-Service Portal</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="p-4 space-y-1.5">
+          <p class="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Menu</p>
+
+          <button onclick="switchTab('dashboard')" id="nav-dashboard" class="admin-only-nav hidden nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/60 hover:text-white transition">
+            <i class="fa-solid fa-chart-pie w-4 text-center text-emerald-400"></i>
+            <span>Admin Overview</span>
+          </button>
+
+          <button onclick="switchTab('attendance')" id="nav-attendance" class="staff-only-nav nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/60 hover:text-white transition">
+            <i class="fa-solid fa-camera-retro w-4 text-center"></i>
+            <span>Selfie Attendance</span>
+          </button>
+          <button onclick="switchTab('leave')" id="nav-leave" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/60 hover:text-white transition">
+            <i class="fa-solid fa-calendar-check w-4 text-center"></i>
+            <span id="nav-leave-label">Leave & OT</span>
+          </button>
+          <button onclick="switchTab('claims')" id="nav-claims" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/60 hover:text-white transition">
+            <i class="fa-solid fa-receipt w-4 text-center"></i>
+            <span id="nav-claims-label">Claims</span>
+          </button>
+          <button onclick="switchTab('payroll')" id="nav-payroll" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/60 hover:text-white transition">
+            <i class="fa-solid fa-file-invoice-dollar w-4 text-center"></i>
+            <span id="nav-payroll-label">My Payslip</span>
+          </button>
+
+          <div id="admin-dir-section" class="hidden pt-3">
+            <p class="px-3 pt-2 pb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-500">Admin Controls</p>
+            <button onclick="switchTab('employees')" id="nav-employees" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-300 hover:bg-slate-800/60 hover:text-white transition">
+              <i class="fa-solid fa-users-gear w-4 text-center"></i>
+              <span>Manage Employees</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="p-4 border-t border-slate-800/80 space-y-2.5">
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-500/15 to-teal-500/10 p-3.5 border border-emerald-500/25">
+          <div class="flex items-center justify-between text-xs font-bold text-white">
+            <span>MRA Pro Team HQ</span>
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Office Hours • 8:30 AM – 5:30 PM</p>
+        </div>
+        <button onclick="resetDemoData()" class="admin-only-nav hidden w-full text-[11px] font-medium text-slate-400 hover:text-rose-400 py-1.5 transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i> Clear All Records
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header with MRA Logo -->
+      <header class="no-print sticky top-0 z-30 bg-slate-950/75 backdrop-blur-xl border-b border-slate-800/80 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="bg-white rounded-xl px-2.5 py-1.5 flex items-center justify-center border border-slate-200 shadow-sm">
+            <img src="logo.jpeg" alt="MRA Pro Team" class="mra-brand-logo h-8 w-auto object-contain" onerror="handleLogoError(this)" />
+          </div>
+          <div>
+            <h2 id="page-title" class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Selfie Attendance</h2>
+            <p class="text-xs text-slate-400">MRA Pro Team • Office Hours <span class="font-semibold text-emerald-400">8:30 AM – 5:30 PM</span></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <div id="staff-switcher-box" class="flex items-center gap-2 bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-700/80">
+            <i class="fa-solid fa-id-badge text-emerald-400 text-xs"></i>
+            <select id="active-staff-select" onchange="changeActiveStaff(this.value)" class="bg-transparent text-xs font-bold text-slate-100 focus:outline-none"></select>
+          </div>
+
+          <div class="inline-flex rounded-2xl bg-slate-900/90 p-1 border border-slate-700/80">
+            <button onclick="setRole('staff')" id="role-staff" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-user"></i> Staff
+            </button>
+            <button onclick="requestAdminAccess()" id="role-admin" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5">
+              <i id="admin-lock-icon" class="fa-solid fa-lock"></i> Admin
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Mode Banner -->
+      <div class="no-print px-5 sm:px-7 pt-4">
+        <div id="role-banner-card" class="max-w-7xl mx-auto rounded-2xl bg-slate-900/80 border border-sky-500/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2.5 text-slate-200">
+            <span id="role-banner-icon" class="w-6 h-6 rounded-lg bg-sky-500 text-slate-950 flex items-center justify-center text-[11px] flex-shrink-0 font-bold">
+              <i class="fa-solid fa-user-check"></i>
+            </span>
+            <span id="role-banner-text">Staff Mode: Viewing personal attendance, leave, claims & payslip.</span>
+          </div>
+          <button onclick="lockAdminSession()" id="admin-logout-btn" class="hidden px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-[11px] font-bold whitespace-nowrap transition">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Lock Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Page Body -->
+      <main class="p-5 sm:p-7 space-y-6 max-w-7xl w-full mx-auto">
+
+        <!-- ==================== 1. ADMIN OVERVIEW ==================== -->
+        <section id="tab-dashboard" class="tab-content hidden space-y-6">
+          <div class="glass-panel rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="bg-white rounded-xl px-3 py-1.5 border border-slate-200 flex items-center justify-center">
+                <img src="logo.jpeg" alt="MRA Pro Team" class="mra-brand-logo h-9 w-auto object-contain" onerror="handleLogoError(this)" />
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold text-white">MRA Pro Team — Management Dashboard</h3>
+                <p class="text-xs text-slate-400">Real-time staff attendance monitoring, approvals & auto-payroll summary</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full">
+              Boss Overview
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="glass-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Staff</span>
+                <div class="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-400 border border-sky-500/25 flex items-center justify-center">
+                  <i class="fa-solid fa-users"></i>
+                </div>
+              </div>
+              <p id="kpi-staff-count" class="text-3xl font-extrabold text-white mt-3">0</p>
+              <p class="text-xs text-slate-400 mt-1">Active team members</p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Attendance Logs</span>
+                <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center justify-center">
+                  <i class="fa-solid fa-user-check"></i>
+                </div>
+              </div>
+              <p id="kpi-present-count" class="text-3xl font-extrabold text-white mt-3">0</p>
+              <p class="text-xs text-emerald-400 font-semibold mt-1">Selfie verified</p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pending Approvals</span>
+                <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 border border-amber-500/25 flex items-center justify-center">
+                  <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+              </div>
+              <p id="kpi-pending-count" class="text-3xl font-extrabold text-white mt-3">0</p>
+              <p class="text-xs text-slate-400 mt-1">Leave, OT & Claims</p>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Net Payroll</span>
+                <div class="w-10 h-10 rounded-2xl bg-violet-500/15 text-violet-400 border border-violet-500/25 flex items-center justify-center">
+                  <i class="fa-solid fa-wallet"></i>
+                </div>
+              </div>
+              <p id="kpi-payroll-total" class="text-2xl sm:text-3xl font-extrabold text-white mt-3">RM 0.00</p>
+              <p class="text-xs text-slate-400 mt-1">After EPF, SOCSO, EIS & PCB</p>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-white">Staff Attendance Monitoring</h3>
+                <p class="text-xs text-slate-400">Office Hours: 8:30 AM – 5:30 PM • View-only monitoring for Boss</p>
+              </div>
+              <button onclick="openChangePinModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
+                <i class="fa-solid fa-key mr-1 text-emerald-400"></i> Change Admin PIN
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                    <th class="py-3 px-4">Staff</th>
+                    <th class="py-3 px-4">Selfie</th>
+                    <th class="py-3 px-4">Clock In</th>
+                    <th class="py-3 px-4">Clock Out</th>
+                    <th class="py-3 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-attendance-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. SELFIE ATTENDANCE ==================== -->
+        <section id="tab-attendance" class="tab-content space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 class="font-bold text-white text-base">Selfie Clock-In & Clock-Out</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Office Hours: 8:30 AM – 5:30 PM • Snap or upload selfie first</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Staff Name</label>
+                <select id="att-employee" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm"></select>
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="relative rounded-2xl overflow-hidden bg-slate-950 aspect-video flex items-center justify-center border border-slate-800">
+                  <video id="camera-video" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+                  <img id="selfie-preview" alt="Selfie preview" class="w-full h-full object-cover hidden" />
+                  <canvas id="camera-canvas" class="hidden"></canvas>
+                  <div id="camera-placeholder" class="text-center text-slate-400 p-4">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-900 border border-emerald-500/25 text-emerald-400 flex items-center justify-center mx-auto mb-2">
+                      <i class="fa-solid fa-camera text-xl"></i>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-200">Ready for selfie capture</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Open camera or upload photo</p>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="startCamera()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
+                    <i class="fa-solid fa-video mr-1 text-emerald-400"></i> Open Camera
+                  </button>
+                  <button type="button" onclick="capturePhoto()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition shadow-md shadow-emerald-500/20">
+                    <i class="fa-solid fa-circle-dot mr-1"></i> Snap Selfie
+                  </button>
+                  <label class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold cursor-pointer transition" title="Upload photo">
+                    <i class="fa-solid fa-upload text-emerald-400"></i>
+                    <input type="file" accept="image/*" capture="user" onchange="handleSelfieUpload(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <button onclick="submitClockIn()" class="py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-sm font-extrabold shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-right-to-bracket"></i> Clock In
+                </button>
+                <button onclick="submitClockOut()" class="py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600/70 text-sm font-bold transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-right-from-bracket"></i> Clock Out
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-800/80">
+                <h3 id="att-log-title" class="font-bold text-white">My Attendance Log</h3>
+                <p id="att-log-subtitle" class="text-xs text-slate-400">Shift benchmark: 8:30 AM in • 5:30 PM out</p>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                      <th class="py-3 px-4">Staff</th>
+                      <th class="py-3 px-4">Selfie</th>
+                      <th class="py-3 px-4">Clock In</th>
+                      <th class="py-3 px-4">Clock Out</th>
+                      <th class="py-3 px-4">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="attendance-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. LEAVE & OT ==================== -->
+        <section id="tab-leave" class="tab-content hidden space-y-6">
+          <div id="leave-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div id="leave-form-col" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 class="font-bold text-white text-base">Apply Leave</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Enter whole days needed and your reason for leave</p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Staff</label>
+                <select id="leave-employee" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Days</label>
+                <input type="number" min="1" step="1" id="leave-days" value="1" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Reason for Leave</label>
+                <input type="text" id="leave-reason" placeholder="e.g. Fever / family matter / personal trip" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+              <button onclick="submitLeave()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-sm font-extrabold transition shadow-md shadow-emerald-500/20">
+                Submit Leave Application
+              </button>
+            </div>
+
+            <div id="leave-table-col" class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between">
+                <div>
+                  <h3 id="leave-list-title" class="font-bold text-white">Leave Requests</h3>
+                  <p id="leave-list-sub" class="text-xs text-slate-400">Track leave status</p>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                      <th class="py-3 px-4">Staff</th>
+                      <th class="py-3 px-4">Days</th>
+                      <th class="py-3 px-4">Reason</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="leave-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="ot-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div id="ot-form-col" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 class="font-bold text-white text-base">Log Overtime (OT)</h3>
+                <p class="text-xs text-slate-400">Extra hours after 5:30 PM office hours</p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Staff</label>
+                <select id="ot-employee" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Date</label>
+                  <input type="date" id="ot-date" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Hours</label>
+                  <input type="number" min="0.5" step="0.5" id="ot-hours" value="2" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Task / Notes</label>
+                <input type="text" id="ot-note" placeholder="e.g. Site delivery / closing report" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+              <button onclick="submitOT()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white border border-slate-600/70 text-sm font-bold transition">
+                Submit OT Record
+              </button>
+            </div>
+
+            <div id="ot-table-col" class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between">
+                <div>
+                  <h3 id="ot-list-title" class="font-bold text-white">Overtime Records</h3>
+                  <p id="ot-list-sub" class="text-xs text-slate-400">Track OT hours and estimated pay</p>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                      <th class="py-3 px-4">Staff</th>
+                      <th class="py-3 px-4">Hours</th>
+                      <th class="py-3 px-4">Est. OT Pay</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ot-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. CLAIMS ==================== -->
+        <section id="tab-claims" class="tab-content hidden space-y-6">
+          <div id="claims-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div id="claim-form-col" class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 class="font-bold text-white text-base">Submit Expense Claim</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Enter what item you bought and exact price in RM (including cents)</p>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Staff</label>
+                <select id="claim-employee" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">What Item / Expense</label>
+                <input type="text" id="claim-item" placeholder="e.g. Welding cable, cable ties, lunch box, tape" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Price / Amount (RM)</label>
+                <input type="number" min="0.01" step="0.01" id="claim-amount" placeholder="0.00" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Extra Notes (Optional)</label>
+                <input type="text" id="claim-desc" placeholder="e.g. Bought from hardware shop for site work" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+              <button onclick="submitClaim()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-sm font-extrabold transition shadow-md shadow-emerald-500/20">
+                Submit Claim
+              </button>
+            </div>
+
+            <div id="claim-table-col" class="lg:col-span-7 glass-panel rounded-2xl overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-800/80 flex items-center justify-between">
+                <div>
+                  <h3 id="claim-list-title" class="font-bold text-white">Claims List</h3>
+                  <p id="claim-list-sub" class="text-xs text-slate-400">Review expense items and amounts</p>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                      <th class="py-3 px-4">Staff</th>
+                      <th class="py-3 px-4">Item & Notes</th>
+                      <th class="py-3 px-4">Amount</th>
+                      <th class="py-3 px-4">Status</th>
+                      <th class="py-3 px-4 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="claim-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 5. AUTO PAYROLL & PAYSLIPS ==================== -->
+        <section id="tab-payroll" class="tab-content hidden space-y-6">
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 id="payroll-title" class="font-bold text-white">My Monthly Payslip</h3>
+                <p id="payroll-subtitle" class="text-xs text-slate-400">Auto-calculated EPF (KWSP), SOCSO (PERKESO), EIS, PCB & Approved Claims</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="payroll-period-badge" class="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-full"></span>
+                <button onclick="renderAll()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
+                  <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Recalculate Auto Payroll
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                    <th class="py-3 px-4">Staff</th>
+                    <th class="py-3 px-4">Gross Earnings</th>
+                    <th class="py-3 px-4">EPF (Staff)</th>
+                    <th class="py-3 px-4">SOCSO + EIS</th>
+                    <th class="py-3 px-4">PCB / Other</th>
+                    <th class="py-3 px-4">Claims</th>
+                    <th class="py-3 px-4">Net Pay</th>
+                    <th class="py-3 px-4 text-right">Payslip</th>
+                  </tr>
+                </thead>
+                <tbody id="payroll-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. EMPLOYEES ==================== -->
+        <section id="tab-employees" class="tab-content hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 id="emp-form-title" class="font-bold text-white text-base">Register New Employee</h3>
+                <button type="button" id="cancel-edit-btn" onclick="cancelEditEmployee()" class="hidden text-xs font-semibold text-slate-400 hover:text-white">
+                  Cancel Edit
+                </button>
+              </div>
+
+              <input type="hidden" id="emp-editing-id" />
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Staff ID</label>
+                <input type="text" id="emp-id" placeholder="EMP001" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+                <input type="text" id="emp-name" placeholder="e.g. Aiman Hakim bin Zulkifli" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Role / Position</label>
+                  <input type="text" id="emp-role" placeholder="e.g. Technician" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Department</label>
+                  <input type="text" id="emp-dept" placeholder="e.g. Operations" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Basic Salary (RM)</label>
+                  <input type="number" min="0" step="0.01" id="emp-basic" value="2500.00" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Fixed Allowance (RM)</label>
+                  <input type="number" min="0" step="0.01" id="emp-allowance" value="300.00" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">PCB / Tax (RM)</label>
+                  <input type="number" min="0" step="0.01" id="emp-pcb" value="0.00" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-300 mb-1">Other Deduction (RM)</label>
+                  <input type="number" min="0" step="0.01" id="emp-other-ded" value="0.00" class="dark-input w-full rounded-xl px-3 py-2.5 text-sm" />
+                </div>
+              </div>
+
+              <div class="pt-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Auto Statutory Deductions</p>
+                <div class="flex flex-wrap gap-4 text-xs text-slate-200 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="emp-epf" checked class="rounded accent-emerald-500" />
+                    <span>KWSP / EPF</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="emp-socso" checked class="rounded accent-emerald-500" />
+                    <span>PERKESO / SOCSO</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" id="emp-eis" checked class="rounded accent-emerald-500" />
+                    <span>EIS / SIP</span>
+                  </label>
+                </div>
+              </div>
+
+              <button type="button" onclick="saveEmployee()" id="emp-save-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-sm font-extrabold shadow-lg shadow-emerald-500/20 transition">
+                Save Employee Record
+              </button>
+            </div>
+
+            <div class="lg:col-span-7">
+              <div class="glass-panel rounded-2xl overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-800/80">
+                  <h3 class="font-bold text-white">Employee Directory</h3>
+                  <p class="text-xs text-slate-400">Edit staff profiles, statutory settings, or remove inactive records</p>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-900/80 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800/80">
+                        <th class="py-3 px-4">Staff</th>
+                        <th class="py-3 px-4">Dept & Role</th>
+                        <th class="py-3 px-4">Basic + Allow.</th>
+                        <th class="py-3 px-4">Statutory</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="employee-table-body" class="divide-y divide-slate-800/60 text-sm"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom App Bar -->
+  <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/90 backdrop-blur-xl border-t border-slate-800 px-2 py-1.5 flex items-center justify-around text-[10px]">
+    <button onclick="switchTab('dashboard')" id="mnav-dashboard" class="admin-only-nav hidden mobile-nav flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
+      <i class="fa-solid fa-chart-pie text-sm"></i>
+      <span>Admin</span>
+    </button>
+    <button onclick="switchTab('attendance')" id="mnav-attendance" class="staff-only-nav mobile-nav active flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
+      <i class="fa-solid fa-camera-retro text-sm"></i>
+      <span>Clock</span>
+    </button>
+    <button onclick="switchTab('leave')" id="mnav-leave" class="mobile-nav flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
+      <i class="fa-solid fa-calendar-check text-sm"></i>
+      <span>Leave/OT</span>
+    </button>
+    <button onclick="switchTab('claims')" id="mnav-claims" class="mobile-nav flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
+      <i class="fa-solid fa-receipt text-sm"></i>
+      <span>Claims</span>
+    </button>
+    <button onclick="switchTab('payroll')" id="mnav-payroll" class="mobile-nav flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
+      <i class="fa-solid fa-file-invoice-dollar text-sm"></i>
+      <span>Payslip</span>
+    </button>
+    <button onclick="switchTab('employees')" id="mnav-employees" class="admin-only-nav hidden mobile-nav flex flex-col items-center gap-0.5 py-1 px-2 text-slate-400">
+      <i class="fa-solid fa-users-gear text-sm"></i>
+      <span>Staff</span>
+    </button>
+  </nav>
+
+  <!-- Admin PIN Login Modal -->
+  <div id="admin-pin-modal" class="no-print fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-base">Boss / Admin Access</h3>
+            <p class="text-[11px] text-slate-400">Enter Admin PIN to unlock dashboard</p>
+          </div>
+        </div>
+        <button onclick="closeAdminPinModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div>
+        <input type="password" inputmode="numeric" maxlength="8" id="admin-pin-input" placeholder="Enter PIN (Default: 1234)" onkeydown="if(event.key==='Enter') verifyAdminPin()" class="dark-input w-full text-center tracking-widest text-lg font-bold rounded-2xl px-4 py-3" />
+        <p id="admin-pin-error" class="hidden text-xs text-rose-400 font-semibold mt-1.5 text-center">Incorrect PIN. Please try again.</p>
+      </div>
+
+      <button onclick="verifyAdminPin()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-sm font-extrabold shadow-lg transition">
+        Unlock Admin Dashboard
+      </button>
+    </div>
+  </div>
+
+  <!-- Change Admin PIN Modal -->
+  <div id="change-pin-modal" class="no-print fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-white text-base">Change Admin PIN</h3>
+        <button onclick="closeChangePinModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">New Admin PIN (4–8 digits)</label>
+        <input type="password" inputmode="numeric" maxlength="8" id="new-admin-pin" placeholder="e.g. 8899" class="dark-input w-full text-center tracking-widest text-lg font-bold rounded-2xl px-4 py-2.5" />
+      </div>
+      <button onclick="saveNewAdminPin()" class="w-full py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-extrabold">
+        Save New PIN
+      </button>
+    </div>
+  </div>
+
+  <!-- Official Payslip Modal -->
+  <div id="payslip-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="payslip-card" class="glass-panel rounded-3xl max-w-xl w-full p-5 space-y-2.5">
+      <div class="flex items-start justify-between border-b border-slate-800 pb-2.5">
+        <div class="flex items-center gap-3.5">
+          <div class="slip-logo-img bg-white rounded-xl px-3 py-1.5 border border-slate-200 flex items-center justify-center flex-shrink-0">
+            <img src="logo.jpeg" alt="MRA Pro Team Logo" class="mra-brand-logo h-10 w-auto object-contain" onerror="handleLogoError(this)" />
+          </div>
+          <div>
+            <h3 class="font-extrabold text-white text-lg tracking-tight leading-tight">MRA Pro Team</h3>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 slip-accent">Official Monthly Payslip</p>
+          </div>
+        </div>
+        <button onclick="closePayslip()" class="no-print w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="payslip-content" class="space-y-2 text-xs"></div>
+      <div class="no-print flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button onclick="closePayslip()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">Close</button>
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
+          <i class="fa-solid fa-print mr-1"></i> Print Official Slip
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mra_pro_team_hr_data_v14_auto_payroll';
+    const LOGO_CANDIDATES = ['logo.jpeg', 'logo.jpg', 'logo.png', 'MRA logo.jpeg', 'MRA logo.jpg', 'MRA logo.png'];
+
+    function handleLogoError(imgEl) {
+      const idx = parseInt(imgEl.dataset.logoIdx || '0', 10) + 1;
+      if (idx < LOGO_CANDIDATES.length) {
+        imgEl.dataset.logoIdx = String(idx);
+        imgEl.src = LOGO_CANDIDATES[idx];
+        return;
+      }
+      if (imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = '1';
+      const badge = document.createElement('span');
+      badge.className = 'inline-flex flex-col items-center leading-none px-1 select-none';
+      badge.innerHTML = `<span style="color:#0f172a;font-weight:900;font-size:15px;letter-spacing:-0.04em;">MRA</span><span style="color:#dc2626;font-weight:800;font-size:7px;letter-spacing:0.18em;margin-top:2px;">PRO TEAM</span>`;
+      imgEl.replaceWith(badge);
+    }
+
+    // Office Hours Benchmark: 08:30 AM (510 mins) to 05:30 PM (1050 mins)
+    const OFFICE_START_MIN = 8 * 60 + 30;
+    const OFFICE_END_MIN = 17 * 60 + 30;
+
+    const DEFAULT_DATA = {
+      adminPin: '1234',
+      activeStaffId: '',
+      employees: [],
+      attendance: [],
+      leaves: [],
+      ots: [],
+      claims: []
+    };
+
+    let state = loadState();
+    let isAdminUnlocked = false;
+    let currentTab = 'attendance';
+    let capturedSelfieDataUrl = null;
+    let cameraStream = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        return { ...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...JSON.parse(raw) };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        alert('Browser storage is full. Please try a smaller photo.');
+      }
+    }
+
+    function resetDemoData() {
+      if (!isAdminUnlocked) return;
+      if (!confirm('Clear all records (attendance, leave, OT, claims, employees) and start fresh?')) return;
+      const keepPin = state.adminPin;
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      state.adminPin = keepPin;
+      saveState();
+      renderAll();
+    }
+
+    function getEmployee(empId) {
+      return state.employees.find(e => e.id === empId) || {
+        id: empId || '-', name: 'No Staff Selected', role: '-', dept: '-',
+        basic: 0, allowance: 0, pcb: 0, otherDeduction: 0,
+        epfEnabled: true, socsoEnabled: true, eisEnabled: true
+      };
+    }
+
+    function formatRM(num) {
+      return 'RM ' + Number(num || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calculateOTPay(emp, hours) {
+      const hourlyRate = (Number(emp.basic || 0) / 26) / 8;
+      return hourlyRate * 1.5 * Number(hours || 0);
+    }
+
+    // Auto-Payroll Engine (KWSP / EPF, PERKESO / SOCSO, EIS / SIP, PCB)
+    function computeAutoPayroll(emp) {
+      const basic = Number(emp.basic || 0);
+      const allowance = Number(emp.allowance || 0);
+      const approvedOT = state.ots
+        .filter(o => o.empId === emp.id && o.status === 'Approved')
+        .reduce((sum, o) => sum + calculateOTPay(emp, o.hours), 0);
+
+      const approvedClaims = state.claims
+        .filter(c => c.empId === emp.id && c.status === 'Approved')
+        .reduce((sum, c) => sum + Number(c.amount || 0), 0);
+
+      const statutoryWages = basic + allowance + approvedOT;
+      const cappedSocsoWages = Math.min(statutoryWages, 6000);
+      const cappedEisWages = Math.min(statutoryWages, 6000);
+
+      const epfEnabled = emp.epfEnabled !== false;
+      const socsoEnabled = emp.socsoEnabled !== false;
+      const eisEnabled = emp.eisEnabled !== false;
+
+      // KWSP: Employee ~11% (rounded up to nearest RM per schedule), Employer ~13% (<=5000) or ~12% (>5000)
+      const epfEmployee = epfEnabled && statutoryWages > 0 ? Math.ceil(statutoryWages * 0.11) : 0;
+      const epfEmployerRate = statutoryWages <= 5000 ? 0.13 : 0.12;
+      const epfEmployer = epfEnabled && statutoryWages > 0 ? Math.ceil(statutoryWages * epfEmployerRate) : 0;
+
+      // PERKESO (SOCSO) & EIS (SIP) based on capped wage band (RM6,000 ceiling)
+      const socsoEmployee = socsoEnabled && cappedSocsoWages > 0 ? Number((cappedSocsoWages * 0.005).toFixed(2)) : 0;
+      const socsoEmployer = socsoEnabled && cappedSocsoWages > 0 ? Number((cappedSocsoWages * 0.0175).toFixed(2)) : 0;
+
+      const eisEmployee = eisEnabled && cappedEisWages > 0 ? Number((cappedEisWages * 0.002).toFixed(2)) : 0;
+      const eisEmployer = eisEnabled && cappedEisWages > 0 ? Number((cappedEisWages * 0.002).toFixed(2)) : 0;
+
+      const pcb = Number(emp.pcb || 0);
+      const otherDeduction = Number(emp.otherDeduction || 0);
+
+      const totalEmployeeDeductions = epfEmployee + socsoEmployee + eisEmployee + pcb + otherDeduction;
+      const totalEmployerContributions = epfEmployer + socsoEmployer + eisEmployer;
+      const grossEarnings = statutoryWages;
+      const netPay = Math.max(0, grossEarnings - totalEmployeeDeductions) + approvedClaims;
+
+      return {
+        basic,
+        allowance,
+        approvedOT,
+        approvedClaims,
+        grossEarnings,
+        epfEmployee,
+        epfEmployer,
+        socsoEmployee,
+        socsoEmployer,
+        eisEmployee,
+        eisEmployer,
+        pcb,
+        otherDeduction,
+        totalEmployeeDeductions,
+        totalEmployerContributions,
+        netPay
+      };
+    }
+
+    function requestAdminAccess() {
+      if (isAdminUnlocked) {
+        switchTab('dashboard');
+        return;
+      }
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('admin-pin-error').classList.add('hidden');
+      document.getElementById('admin-pin-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+    }
+
+    function closeAdminPinModal() {
+      document.getElementById('admin-pin-modal').classList.add('hidden');
+    }
+
+    function verifyAdminPin() {
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      if (entered === String(state.adminPin)) {
+        isAdminUnlocked = true;
+        closeAdminPinModal();
+        switchTab('dashboard');
+      } else {
+        document.getElementById('admin-pin-error').classList.remove('hidden');
+      }
+    }
+
+    function lockAdminSession() {
+      isAdminUnlocked = false;
+      if (currentTab === 'dashboard' || currentTab === 'employees') {
+        currentTab = 'attendance';
+      }
+      switchTab(currentTab);
+    }
+
+    function setRole(role) {
+      if (role === 'staff') {
+        lockAdminSession();
+      } else {
+        requestAdminAccess();
+      }
+    }
+
+    function openChangePinModal() {
+      if (!isAdminUnlocked) return;
+      document.getElementById('new-admin-pin').value = '';
+      document.getElementById('change-pin-modal').classList.remove('hidden');
+    }
+
+    function closeChangePinModal() {
+      document.getElementById('change-pin-modal').classList.add('hidden');
+    }
+
+    function saveNewAdminPin() {
+      const newPin = document.getElementById('new-admin-pin').value.trim();
+      if (newPin.length < 4) {
+        alert('Please enter at least a 4-digit PIN.');
+        return;
+      }
+      state.adminPin = newPin;
+      saveState();
+      closeChangePinModal();
+      alert('Admin PIN updated successfully!');
+    }
+
+    function changeActiveStaff(empId) {
+      state.activeStaffId = empId;
+      saveState();
+      renderAll();
+    }
+
+    const TAB_TITLES = {
+      dashboard: 'Admin Overview',
+      attendance: 'Selfie Attendance',
+      leave: 'Leave & Overtime',
+      claims: 'Expense Claims',
+      payroll: 'Auto Payroll & Payslips',
+      employees: 'Manage Employees'
+    };
+
+    function switchTab(tabName) {
+      if (!isAdminUnlocked && (tabName === 'dashboard' || tabName === 'employees')) {
+        requestAdminAccess();
+        return;
+      }
+      if (isAdminUnlocked && tabName === 'attendance') {
+        tabName = 'dashboard';
+      }
+      currentTab = tabName;
+
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      const desktopNav = document.getElementById('nav-' + tabName);
+      if (desktopNav) desktopNav.classList.add('active');
+
+      document.querySelectorAll('.mobile-nav').forEach(el => el.classList.remove('active'));
+      const mobileNav = document.getElementById('mnav-' + tabName);
+      if (mobileNav) mobileNav.classList.add('active');
+
+      document.getElementById('page-title').textContent = TAB_TITLES[tabName] || 'MRA Pro Team';
+      renderAll();
+    }
+
+    function applyBossApproverLayout() {
+      const leaveFormCol = document.getElementById('leave-form-col');
+      const leaveTableCol = document.getElementById('leave-table-col');
+      const otFormCol = document.getElementById('ot-form-col');
+      const otTableCol = document.getElementById('ot-table-col');
+      const claimFormCol = document.getElementById('claim-form-col');
+      const claimTableCol = document.getElementById('claim-table-col');
+
+      if (isAdminUnlocked) {
+        leaveFormCol.classList.add('hidden');
+        leaveTableCol.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
+
+        otFormCol.classList.add('hidden');
+        otTableCol.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
+
+        claimFormCol.classList.add('hidden');
+        claimTableCol.className = 'lg:col-span-12 glass-panel rounded-2xl overflow-hidden';
+
+        document.getElementById('nav-leave-label').textContent = 'Approve Leave & OT';
+        document.getElementById('nav-claims-label').textContent = 'Approve Claims';
+        document.getElementById('leave-list-title').textContent = 'Staff Leave Requests';
+        document.getElementById('leave-list-sub').textContent = 'Review and approve or reject staff leave applications';
+        document.getElementById('ot-list-title').textContent = 'Staff Overtime Records';
+        document.getElementById('ot-list-sub').textContent = 'Review and approve or reject staff overtime hours';
+        document.getElementById('claim-list-title').textContent = 'Staff Expense Claims';
+        document.getElementById('claim-list-sub').textContent = 'Review and approve or reject staff item claims';
+      } else {
+        leaveFormCol.classList.remove('hidden');
+        leaveTableCol.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
+
+        otFormCol.classList.remove('hidden');
+        otTableCol.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
+
+        claimFormCol.classList.remove('hidden');
+        claimTableCol.className = 'lg:col-span-7 glass-panel rounded-2xl overflow-hidden';
+
+        document.getElementById('nav-leave-label').textContent = 'Leave & OT';
+        document.getElementById('nav-claims-label').textContent = 'Claims';
+        document.getElementById('leave-list-title').textContent = 'Leave Requests';
+        document.getElementById('leave-list-sub').textContent = 'Track leave status';
+        document.getElementById('ot-list-title').textContent = 'Overtime Records';
+        document.getElementById('ot-list-sub').textContent = 'Track OT hours and estimated pay';
+        document.getElementById('claim-list-title').textContent = 'Claims List';
+        document.getElementById('claim-list-sub').textContent = 'Review expense items and amounts';
+      }
+    }
+
+    function updateRoleUI() {
+      const adminBtn = document.getElementById('role-admin');
+      const staffBtn = document.getElementById('role-staff');
+      const lockIcon = document.getElementById('admin-lock-icon');
+      const bannerCard = document.getElementById('role-banner-card');
+      const bannerIcon = document.getElementById('role-banner-icon');
+      const bannerText = document.getElementById('role-banner-text');
+      const logoutBtn = document.getElementById('admin-logout-btn');
+      const staffSwitcher = document.getElementById('staff-switcher-box');
+      const adminDir = document.getElementById('admin-dir-section');
+
+      document.querySelectorAll('.admin-only-nav').forEach(el => {
+        if (isAdminUnlocked) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.staff-only-nav').forEach(el => {
+        if (isAdminUnlocked) el.classList.add('hidden');
+        else el.classList.remove('hidden');
+      });
+
+      if (isAdminUnlocked) {
+        adminBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 shadow-sm transition flex items-center gap-1.5';
+        staffBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5';
+        lockIcon.className = 'fa-solid fa-shield-halved text-slate-950';
+
+        bannerCard.className = 'max-w-7xl mx-auto rounded-2xl bg-emerald-950/50 border border-emerald-500/35 px-4 py-2.5 flex items-center justify-between gap-3 text-xs';
+        bannerIcon.className = 'w-6 h-6 rounded-lg bg-emerald-400 text-slate-950 flex items-center justify-center text-[11px] flex-shrink-0 font-bold';
+        bannerIcon.innerHTML = '<i class="fa-solid fa-crown"></i>';
+        bannerText.innerHTML = '<strong>Boss / Admin Mode</strong> — Monitor attendance & approve/reject Leave, OT, and Claims.';
+
+        logoutBtn.classList.remove('hidden');
+        staffSwitcher.classList.add('hidden');
+        adminDir.classList.remove('hidden');
+        document.getElementById('sidebar-subtitle').textContent = 'Boss Approval & Monitor';
+        document.getElementById('nav-payroll-label').textContent = 'Auto Payroll';
+      } else {
+        staffBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 shadow-sm transition flex items-center gap-1.5';
+        adminBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5';
+        lockIcon.className = 'fa-solid fa-lock text-slate-400';
+
+        const activeEmp = state.employees.length > 0 ? getEmployee(state.activeStaffId) : null;
+        bannerCard.className = 'max-w-7xl mx-auto rounded-2xl bg-slate-900/80 border border-sky-500/30 px-4 py-2.5 flex items-center justify-between gap-3 text-xs';
+        bannerIcon.className = 'w-6 h-6 rounded-lg bg-sky-400 text-slate-950 flex items-center justify-center text-[11px] flex-shrink-0 font-bold';
+        bannerIcon.innerHTML = '<i class="fa-solid fa-user"></i>';
+        bannerText.innerHTML = activeEmp
+          ? `Signed in as <strong>${activeEmp.name}</strong> — Personal workspace (Admin dashboard locked).`
+          : `No staff registered yet. Open <strong>Admin</strong> (PIN: 1234) &rarr; <strong>Manage Employees</strong> to add MRA staff.`;
+
+        logoutBtn.classList.add('hidden');
+        staffSwitcher.classList.remove('hidden');
+        adminDir.classList.add('hidden');
+        document.getElementById('sidebar-subtitle').textContent = 'Staff Self-Service Portal';
+        document.getElementById('nav-payroll-label').textContent = 'My Payslip';
+      }
+
+      applyBossApproverLayout();
+    }
+
+    function compressImageDataUrl(rawDataUrl, maxWidth = 480, quality = 0.65) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.getElementById('camera-canvas');
+          const ratio = img.width > maxWidth ? (maxWidth / img.width) : 1;
+          canvas.width = Math.max(1, Math.round(img.width * ratio));
+          canvas.height = Math.max(1, Math.round(img.height * ratio));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = function() {
+          resolve(rawDataUrl);
+        };
+        img.src = rawDataUrl;
+      });
+    }
+
+    async function startCamera() {
+      try {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+        }
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        const video = document.getElementById('camera-video');
+        document.getElementById('selfie-preview').classList.add('hidden');
+        document.getElementById('camera-placeholder').classList.add('hidden');
+        video.srcObject = cameraStream;
+        video.classList.remove('hidden');
+      } catch (err) {
+        alert('Unable to open the camera on this browser or device. Please use the photo upload button instead.');
+      }
+    }
+
+    async function capturePhoto() {
+      const video = document.getElementById('camera-video');
+      if (video.classList.contains('hidden')) {
+        alert('Please open the camera first or upload a photo.');
+        return;
+      }
+      const canvas = document.getElementById('camera-canvas');
+      const w = video.videoWidth || 640;
+      const h = video.videoHeight || 360;
+      const ratio = w > 480 ? (480 / w) : 1;
+      canvas.width = Math.max(1, Math.round(w * ratio));
+      canvas.height = Math.max(1, Math.round(h * ratio));
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      capturedSelfieDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+
+      const preview = document.getElementById('selfie-preview');
+      preview.src = capturedSelfieDataUrl;
+      preview.classList.remove('hidden');
+      video.classList.add('hidden');
+
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+      }
+    }
+
+    function handleSelfieUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        capturedSelfieDataUrl = await compressImageDataUrl(e.target.result, 480, 0.65);
+        const preview = document.getElementById('selfie-preview');
+        preview.src = capturedSelfieDataUrl;
+        preview.classList.remove('hidden');
+        document.getElementById('camera-video').classList.add('hidden');
+        document.getElementById('camera-placeholder').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function resetCameraBox() {
+      capturedSelfieDataUrl = null;
+      document.getElementById('selfie-preview').classList.add('hidden');
+      document.getElementById('camera-placeholder').classList.remove('hidden');
+    }
+
+    function getTodayLabel() {
+      return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function getCurrentTimeLabel() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getMinutesNow() {
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+
+    function isLateClockIn() {
+      return getMinutesNow() > OFFICE_START_MIN;
+    }
+
+    function isEarlyClockOut() {
+      return getMinutesNow() < OFFICE_END_MIN;
+    }
+
+    function submitClockIn() {
+      const empId = document.getElementById('att-employee').value;
+      if (!empId) {
+        alert('Please register an employee first under Manage Employees.');
+        return;
+      }
+
+      const today = getTodayLabel();
+      const openShift = state.attendance.find(a => a.empId === empId && a.date === today && !a.clockOut);
+      if (openShift) {
+        alert('This staff member has already clocked in today and has not clocked out yet.');
+        return;
+      }
+
+      if (!capturedSelfieDataUrl) {
+        alert('Please snap a selfie or upload a photo before clocking in.');
+        return;
+      }
+
+      const lateFlag = isLateClockIn();
+      state.attendance.unshift({
+        id: 'ATT' + Date.now(),
+        empId,
+        date: today,
+        clockIn: getCurrentTimeLabel(),
+        clockOut: null,
+        lateIn: lateFlag,
+        earlyOut: false,
+        status: lateFlag ? 'Late In' : 'Working',
+        selfieIn: capturedSelfieDataUrl,
+        selfieOut: null
+      });
+
+      resetCameraBox();
+      saveState();
+      renderAll();
+      alert(lateFlag
+        ? 'Clock In recorded after 8:30 AM (marked as Late In).'
+        : 'Clock In recorded with selfie!');
+    }
+
+    function submitClockOut() {
+      const empId = document.getElementById('att-employee').value;
+      if (!empId) {
+        alert('Please select a valid staff member.');
+        return;
+      }
+
+      const openShift = state.attendance.find(a => a.empId === empId && !a.clockOut);
+      if (!openShift) {
+        alert('No active Clock In record found for this staff member. Please clock in first.');
+        return;
+      }
+
+      if (!capturedSelfieDataUrl) {
+        alert('Please take a fresh selfie before clocking out.');
+        return;
+      }
+
+      const earlyFlag = isEarlyClockOut();
+      openShift.clockOut = getCurrentTimeLabel();
+      openShift.earlyOut = earlyFlag;
+      openShift.selfieOut = capturedSelfieDataUrl;
+      if (earlyFlag) {
+        openShift.status = 'Early Out';
+      } else if (openShift.lateIn) {
+        openShift.status = 'Late In';
+      } else {
+        openShift.status = 'Completed';
+      }
+
+      resetCameraBox();
+      saveState();
+      renderAll();
+      alert(earlyFlag
+        ? 'Clock Out recorded before 5:30 PM (marked as Early Out).'
+        : 'Clock Out recorded with a fresh selfie!');
+    }
+
+    function submitLeave() {
+      const empId = document.getElementById('leave-employee').value;
+      if (!empId) return alert('No staff member selected.');
+      const rawDays = parseInt(document.getElementById('leave-days').value, 10);
+      const days = (!isNaN(rawDays) && rawDays >= 1) ? rawDays : 1;
+      const reason = document.getElementById('leave-reason').value.trim();
+      if (!reason) {
+        alert('Please enter a reason for leave.');
+        return;
+      }
+
+      state.leaves.unshift({
+        id: 'LV' + Date.now(),
+        empId,
+        days,
+        reason,
+        status: 'Pending'
+      });
+      document.getElementById('leave-days').value = '1';
+      document.getElementById('leave-reason').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function decideLeave(id, decision) {
+      if (!isAdminUnlocked) return alert('Only Admin can approve or reject requests.');
+      const item = state.leaves.find(l => l.id === id);
+      if (!item || item.status !== 'Pending') return;
+      item.status = decision;
+      saveState();
+      renderAll();
+    }
+
+    function submitOT() {
+      const empId = document.getElementById('ot-employee').value;
+      if (!empId) return alert('No staff member selected.');
+      const date = document.getElementById('ot-date').value || new Date().toISOString().slice(0, 10);
+      const hours = parseFloat(document.getElementById('ot-hours').value) || 1;
+      const note = document.getElementById('ot-note').value.trim() || '-';
+
+      state.ots.unshift({
+        id: 'OT' + Date.now(),
+        empId,
+        date,
+        hours,
+        note,
+        status: 'Pending'
+      });
+      document.getElementById('ot-note').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function decideOT(id, decision) {
+      if (!isAdminUnlocked) return alert('Only Admin can approve or reject overtime.');
+      const item = state.ots.find(o => o.id === id);
+      if (!item) return;
+      item.status = decision;
+      saveState();
+      renderAll();
+    }
+
+    function submitClaim() {
+      const empId = document.getElementById('claim-employee').value;
+      if (!empId) return alert('No staff member selected.');
+      const itemName = document.getElementById('claim-item').value.trim();
+      const amount = parseFloat(document.getElementById('claim-amount').value);
+      const desc = document.getElementById('claim-desc').value.trim() || '-';
+
+      if (!itemName) {
+        alert('Please enter what item or expense you are claiming.');
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) {
+        alert('Please enter a valid price in RM.');
+        return;
+      }
+
+      state.claims.unshift({
+        id: 'CL' + Date.now(),
+        empId,
+        item: itemName,
+        amount: Number(amount.toFixed(2)),
+        desc,
+        status: 'Pending'
+      });
+      document.getElementById('claim-item').value = '';
+      document.getElementById('claim-amount').value = '';
+      document.getElementById('claim-desc').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function decideClaim(id, decision) {
+      if (!isAdminUnlocked) return alert('Only Admin can approve or reject claims.');
+      const item = state.claims.find(c => c.id === id);
+      if (!item) return;
+      item.status = decision;
+      saveState();
+      renderAll();
+    }
+
+    function saveEmployee() {
+      if (!isAdminUnlocked) return alert('Only Admin can manage employees.');
+
+      const editingId = document.getElementById('emp-editing-id').value;
+      const id = document.getElementById('emp-id').value.trim();
+      const name = document.getElementById('emp-name').value.trim();
+      const role = document.getElementById('emp-role').value.trim() || 'Staff';
+      const dept = document.getElementById('emp-dept').value.trim() || 'General';
+      const basic = parseFloat(document.getElementById('emp-basic').value) || 0;
+      const allowance = parseFloat(document.getElementById('emp-allowance').value) || 0;
+      const pcb = parseFloat(document.getElementById('emp-pcb').value) || 0;
+      const otherDeduction = parseFloat(document.getElementById('emp-other-ded').value) || 0;
+      const epfEnabled = document.getElementById('emp-epf').checked;
+      const socsoEnabled = document.getElementById('emp-socso').checked;
+      const eisEnabled = document.getElementById('emp-eis').checked;
+
+      if (!id || !name) {
+        alert('Please enter both Staff ID and Full Name.');
+        return;
+      }
+
+      const empObj = {
+        id, name, role, dept, basic, allowance,
+        pcb, otherDeduction, epfEnabled, socsoEnabled, eisEnabled
+      };
+
+      if (editingId) {
+        const idx = state.employees.findIndex(e => e.id === editingId);
+        if (idx !== -1) {
+          state.employees[idx] = empObj;
+        }
+        cancelEditEmployee();
+      } else {
+        if (state.employees.some(e => e.id === id)) {
+          alert('That Staff ID already exists. Please use a different ID.');
+          return;
+        }
+        state.employees.push(empObj);
+        if (!state.activeStaffId) {
+          state.activeStaffId = id;
+        }
+        clearEmployeeForm();
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function startEditEmployee(empId) {
+      if (!isAdminUnlocked) return;
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+
+      document.getElementById('emp-editing-id').value = emp.id;
+      document.getElementById('emp-id').value = emp.id;
+      document.getElementById('emp-name').value = emp.name;
+      document.getElementById('emp-role').value = emp.role;
+      document.getElementById('emp-dept').value = emp.dept;
+      document.getElementById('emp-basic').value = emp.basic;
+      document.getElementById('emp-allowance').value = emp.allowance;
+      document.getElementById('emp-pcb').value = emp.pcb || 0;
+      document.getElementById('emp-other-ded').value = emp.otherDeduction || 0;
+      document.getElementById('emp-epf').checked = emp.epfEnabled !== false;
+      document.getElementById('emp-socso').checked = emp.socsoEnabled !== false;
+      document.getElementById('emp-eis').checked = emp.eisEnabled !== false;
+
+      document.getElementById('emp-form-title').textContent = 'Edit Employee (' + emp.id + ')';
+      document.getElementById('emp-save-btn').textContent = 'Update Employee Record';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+    }
+
+    function cancelEditEmployee() {
+      document.getElementById('emp-editing-id').value = '';
+      document.getElementById('emp-form-title').textContent = 'Register New Employee';
+      document.getElementById('emp-save-btn').textContent = 'Save Employee Record';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      clearEmployeeForm();
+    }
+
+    function clearEmployeeForm() {
+      const nextNum = String(state.employees.length + 1).padStart(3, '0');
+      document.getElementById('emp-id').value = 'EMP' + nextNum;
+      document.getElementById('emp-name').value = '';
+      document.getElementById('emp-role').value = '';
+      document.getElementById('emp-dept').value = '';
+      document.getElementById('emp-basic').value = '2500.00';
+      document.getElementById('emp-allowance').value = '300.00';
+      document.getElementById('emp-pcb').value = '0.00';
+      document.getElementById('emp-other-ded').value = '0.00';
+      document.getElementById('emp-epf').checked = true;
+      document.getElementById('emp-socso').checked = true;
+      document.getElementById('emp-eis').checked = true;
+    }
+
+    function deleteEmployee(empId) {
+      if (!isAdminUnlocked) return;
+      const emp = getEmployee(empId);
+      if (!confirm(`Delete employee record for "${emp.name}" (${empId})?`)) return;
+
+      state.employees = state.employees.filter(e => e.id !== empId);
+      state.attendance = state.attendance.filter(a => a.empId !== empId);
+      state.leaves = state.leaves.filter(l => l.empId !== empId);
+      state.ots = state.ots.filter(o => o.empId !== empId);
+      state.claims = state.claims.filter(c => c.empId !== empId);
+
+      if (state.activeStaffId === empId) {
+        state.activeStaffId = state.employees.length > 0 ? state.employees[0].id : '';
+      }
+
+      if (document.getElementById('emp-editing-id').value === empId) {
+        cancelEditEmployee();
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function openPayslip(empId) {
+      const emp = getEmployee(empId);
+      const p = computeAutoPayroll(emp);
+      const now = new Date();
+      const payPeriod = now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      const issuedDate = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const slipNo = `SLIP-${emp.id}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+      document.getElementById('payslip-content').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-900/70 px-3 py-1.5 rounded-xl border border-slate-800">
+          <div><span class="text-slate-400">Slip No:</span> <strong class="text-white">${slipNo}</strong></div>
+          <div><span class="text-slate-400">Pay Period:</span> <strong class="text-white">${payPeriod}</strong></div>
+          <div><span class="text-slate-400">Issued:</span> <strong class="text-white">${issuedDate}</strong></div>
+        </div>
+
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-slate-800 grid grid-cols-2 gap-1.5 text-[11px] text-slate-300">
+          <div><span class="text-slate-500">Employee Name:</span> <strong class="text-white">${emp.name}</strong></div>
+          <div><span class="text-slate-500">Staff ID:</span> <strong class="text-white">${emp.id}</strong></div>
+          <div><span class="text-slate-500">Role / Position:</span> <strong class="text-white">${emp.role}</strong></div>
+          <div><span class="text-slate-500">Department:</span> <strong class="text-white">${emp.dept}</strong></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="rounded-xl border border-slate-800/80 overflow-hidden">
+            <div class="bg-slate-900/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex justify-between border-b border-slate-800">
+              <span>Earnings & Claims</span>
+              <span>Amount</span>
+            </div>
+            <div class="divide-y divide-slate-800/80 px-3 text-xs">
+              <div class="py-1.5 flex justify-between"><span class="text-slate-300">Basic Salary</span><span class="font-semibold text-white">${formatRM(p.basic)}</span></div>
+              <div class="py-1.5 flex justify-between"><span class="text-slate-300">Fixed Allowance</span><span class="font-semibold text-white">${formatRM(p.allowance)}</span></div>
+              <div class="py-1.5 flex justify-between"><span class="text-slate-300">Approved Overtime</span><span class="font-semibold text-emerald-400 slip-accent">${formatRM(p.approvedOT)}</span></div>
+              <div class="py-1.5 flex justify-between"><span class="text-slate-300">Approved Claims</span><span class="font-semibold text-emerald-400 slip-accent">${formatRM(p.approvedClaims)}</span></div>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-800/80 overflow-hidden">
+            <div class="bg-slate-900/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex justify-between border-b border-slate-800">
+              <span>Employee Deductions</span>
+              <span>Amount</span>
+            </div>
+            <div class="divide-y divide-slate-800/80 px-3 text-xs">
+              <div class="py-1.5 flex justify-between"><span class="text-slate-300">EPF / KWSP (Staff)</span><span class="font-semibold text-rose-400 slip-deduct">-${formatRM(p.epfEmployee)}</span></div>
+              <div class="py-1.5 flex justify-between"><span class="text-slate-300">SOCSO / PERKESO</span><span class="font-semibold text-rose-400 slip-deduct">-${formatRM(p.socsoEmployee)}</span></div>
+              <div class="py-1.5 flex justify-between"><span class="text-slate-300">EIS / SIP (Staff)</span><span class="font-semibold text-rose-400 slip-deduct">-${formatRM(p.eisEmployee)}</span></div>
+              <div class="py-1.5 flex justify-between"><span class="text-slate-300">PCB / Other Ded.</span><span class="font-semibold text-rose-400 slip-deduct">-${formatRM(p.pcb + p.otherDeduction)}</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-800/80 overflow-hidden">
+          <div class="py-2 px-3.5 flex justify-between text-sm font-extrabold text-white bg-emerald-500/10 slip-total-row">
+            <span>Net Pay (Take-Home)</span>
+            <span class="text-emerald-400 slip-accent">${formatRM(p.netPay)}</span>
+          </div>
+          <div class="px-3.5 py-1.5 bg-slate-900/60 text-[10px] text-slate-400 flex flex-wrap justify-between gap-2">
+            <span>Employer Contrib. Ref: EPF ${formatRM(p.epfEmployer)} • SOCSO ${formatRM(p.socsoEmployer)} • EIS ${formatRM(p.eisEmployer)}</span>
+            <span>Total Employer: <strong class="text-slate-200">${formatRM(p.totalEmployerContributions)}</strong></span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 pt-3 text-[11px] text-slate-400">
+          <div class="border-t border-slate-700 pt-1">
+            <p class="font-bold text-slate-200">Issued By</p>
+            <p class="text-[10px] text-slate-500">MRA Pro Team Management</p>
+          </div>
+          <div class="border-t border-slate-700 pt-1 text-right">
+            <p class="font-bold text-slate-200">Acknowledged By</p>
+            <p class="text-[10px] text-slate-500">${emp.name}</p>
+          </div>
+        </div>
+      `;
+      document.getElementById('payslip-modal').classList.remove('hidden');
+    }
+
+    function closePayslip() {
+      document.getElementById('payslip-modal').classList.add('hidden');
+    }
+
+    function statusBadge(status) {
+      if (status === 'Approved' || status === 'Completed') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${status}</span>`;
+      }
+      if (status === 'Working') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">${status}</span>`;
+      }
+      if (status === 'Late In' || status === 'Early Out') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-orange-500/15 text-orange-300 border border-orange-500/30">${status}</span>`;
+      }
+      if (status === 'Rejected') {
+        return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">${status}</span>`;
+      }
+      return `<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">${status}</span>`;
+    }
+
+    function selfiePairThumb(rec) {
+      const inImg = rec.selfieIn || rec.selfie || null;
+      const outImg = rec.selfieOut || null;
+      const renderBox = (src, label) => src
+        ? `<img src="${src}" alt="${label}" title="${label}" class="w-9 h-9 rounded-xl object-cover border border-slate-700" />`
+        : `<div title="${label}" class="w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-slate-500 flex items-center justify-center text-[10px] font-bold">${label}</div>`;
+      return `<div class="flex items-center gap-1.5">${renderBox(inImg, 'IN')}${renderBox(outImg, 'OUT')}</div>`;
+    }
+
+    function renderAll() {
+      if (state.employees.length > 0 && !state.employees.some(e => e.id === state.activeStaffId)) {
+        state.activeStaffId = state.employees[0].id;
+      } else if (state.employees.length === 0) {
+        state.activeStaffId = '';
+      }
+
+      if (isAdminUnlocked && currentTab === 'attendance') {
+        currentTab = 'dashboard';
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+        document.getElementById('tab-dashboard').classList.remove('hidden');
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        document.getElementById('nav-dashboard').classList.add('active');
+        document.getElementById('page-title').textContent = TAB_TITLES.dashboard;
+      }
+
+      updateRoleUI();
+
+      document.getElementById('payroll-period-badge').textContent =
+        new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+      const topStaffSel = document.getElementById('active-staff-select');
+      topStaffSel.innerHTML = state.employees.length > 0
+        ? state.employees.map(e => `<option value="${e.id}">${e.name} (${e.id})</option>`).join('')
+        : `<option value="">No Staff</option>`;
+      topStaffSel.value = state.activeStaffId;
+
+      const selectIds = ['att-employee', 'leave-employee', 'ot-employee', 'claim-employee'];
+      selectIds.forEach(id => {
+        const sel = document.getElementById(id);
+        if (state.employees.length === 0) {
+          sel.innerHTML = `<option value="">Please add staff first</option>`;
+        } else {
+          const activeEmp = getEmployee(state.activeStaffId);
+          sel.innerHTML = `<option value="${activeEmp.id}">${activeEmp.name} (${activeEmp.id})</option>`;
+        }
+      });
+
+      if (!document.getElementById('emp-editing-id').value && !document.getElementById('emp-id').value) {
+        clearEmployeeForm();
+      }
+
+      const visibleAttendance = isAdminUnlocked ? state.attendance : state.attendance.filter(a => a.empId === state.activeStaffId);
+      const visibleLeaves = isAdminUnlocked ? state.leaves : state.leaves.filter(l => l.empId === state.activeStaffId);
+      const visibleOTs = isAdminUnlocked ? state.ots : state.ots.filter(o => o.empId === state.activeStaffId);
+      const visibleClaims = isAdminUnlocked ? state.claims : state.claims.filter(c => c.empId === state.activeStaffId);
+      const visibleEmployees = isAdminUnlocked ? state.employees : state.employees.filter(e => e.id === state.activeStaffId);
+
+      document.getElementById('att-log-title').textContent = 'My Attendance Log';
+      document.getElementById('payroll-title').textContent = isAdminUnlocked ? 'Auto Payroll — All Staff' : 'My Monthly Payslip';
+
+      const pendingLeaves = state.leaves.filter(l => l.status === 'Pending').length;
+      const pendingOTs = state.ots.filter(o => o.status === 'Pending').length;
+      const pendingClaims = state.claims.filter(c => c.status === 'Pending').length;
+
+      let totalNetPayroll = 0;
+      state.employees.forEach(emp => {
+        totalNetPayroll += computeAutoPayroll(emp).netPay;
+      });
+
+      document.getElementById('kpi-staff-count').textContent = state.employees.length;
+      document.getElementById('kpi-present-count').textContent = state.attendance.length;
+      document.getElementById('kpi-pending-count').textContent = pendingLeaves + pendingOTs + pendingClaims;
+      document.getElementById('kpi-payroll-total').textContent = formatRM(totalNetPayroll);
+
+      document.getElementById('dash-attendance-body').innerHTML = state.attendance.map(a => {
+        const emp = getEmployee(a.empId);
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] font-normal text-slate-400">${a.date || ''}</span></td>
+            <td class="py-3 px-4">${selfiePairThumb(a)}</td>
+            <td class="py-3 px-4 text-emerald-400 font-semibold">${a.clockIn || '-'}${a.lateIn ? ' <span class="text-[10px] text-orange-400 font-bold">(Late)</span>' : ''}</td>
+            <td class="py-3 px-4 text-slate-300 font-medium">${a.clockOut ? `${a.clockOut}${a.earlyOut ? ' <span class="text-[10px] text-orange-400 font-bold">(Early)</span>' : ''}` : '<span class="text-slate-500 italic">On shift</span>'}</td>
+            <td class="py-3 px-4">${statusBadge(a.status)}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No attendance records yet.</td></tr>`;
+
+      document.getElementById('attendance-table-body').innerHTML = visibleAttendance.map(a => {
+        const emp = getEmployee(a.empId);
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] font-normal text-slate-400">${a.date || ''}</span></td>
+            <td class="py-3 px-4">${selfiePairThumb(a)}</td>
+            <td class="py-3 px-4 text-emerald-400 font-semibold">${a.clockIn || '-'}${a.lateIn ? ' <span class="text-[10px] text-orange-400 font-bold">(Late)</span>' : ''}</td>
+            <td class="py-3 px-4 text-slate-300 font-medium">${a.clockOut ? `${a.clockOut}${a.earlyOut ? ' <span class="text-[10px] text-orange-400 font-bold">(Early)</span>' : ''}` : '<span class="text-slate-500 italic">On shift</span>'}</td>
+            <td class="py-3 px-4">${statusBadge(a.status)}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No attendance records yet.</td></tr>`;
+
+      document.getElementById('leave-table-body').innerHTML = visibleLeaves.map(l => {
+        const emp = getEmployee(l.empId);
+        const actions = (isAdminUnlocked && l.status === 'Pending')
+          ? `<button onclick="decideLeave('${l.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold mr-1">Approve</button>
+             <button onclick="decideLeave('${l.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>`
+          : `<span class="text-xs text-slate-500">-</span>`;
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-semibold text-white">${emp.name}</td>
+            <td class="py-3 px-4 text-slate-200 font-medium">${l.days}d</td>
+            <td class="py-3 px-4 text-slate-300">${l.reason}</td>
+            <td class="py-3 px-4">${statusBadge(l.status)}</td>
+            <td class="py-3 px-4 text-right">${actions}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No leave requests.</td></tr>`;
+
+      document.getElementById('ot-table-body').innerHTML = visibleOTs.map(o => {
+        const emp = getEmployee(o.empId);
+        const estPay = calculateOTPay(emp, o.hours);
+        const actions = (isAdminUnlocked && o.status === 'Pending')
+          ? `<button onclick="decideOT('${o.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold mr-1">Approve</button>
+             <button onclick="decideOT('${o.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>`
+          : `<span class="text-xs text-slate-500">-</span>`;
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] text-slate-400">${o.date}</span></td>
+            <td class="py-3 px-4 text-slate-200">${o.hours}h</td>
+            <td class="py-3 px-4 font-semibold text-white">${formatRM(estPay)}</td>
+            <td class="py-3 px-4">${statusBadge(o.status)}</td>
+            <td class="py-3 px-4 text-right">${actions}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No overtime records.</td></tr>`;
+
+      document.getElementById('claim-table-body').innerHTML = visibleClaims.map(c => {
+        const emp = getEmployee(c.empId);
+        const itemLabel = c.item || c.category || 'Expense Item';
+        const actions = (isAdminUnlocked && c.status === 'Pending')
+          ? `<button onclick="decideClaim('${c.id}','Approved')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold mr-1">Approve</button>
+             <button onclick="decideClaim('${c.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-white text-xs font-bold">Reject</button>`
+          : `<span class="text-xs text-slate-500">-</span>`;
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-semibold text-white">${emp.name}</td>
+            <td class="py-3 px-4 text-slate-200 font-medium">${itemLabel} <span class="block text-[11px] font-normal text-slate-400">${c.desc}</span></td>
+            <td class="py-3 px-4 font-bold text-emerald-400">${formatRM(c.amount)}</td>
+            <td class="py-3 px-4">${statusBadge(c.status)}</td>
+            <td class="py-3 px-4 text-right">${actions}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No claims submitted.</td></tr>`;
+
+      document.getElementById('payroll-table-body').innerHTML = visibleEmployees.map(emp => {
+        const p = computeAutoPayroll(emp);
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] text-slate-400">${emp.id} • ${emp.role}</span></td>
+            <td class="py-3 px-4 text-slate-200 font-semibold">${formatRM(p.grossEarnings)}</td>
+            <td class="py-3 px-4 text-rose-400 font-semibold">-${formatRM(p.epfEmployee)}</td>
+            <td class="py-3 px-4 text-rose-400 font-semibold">-${formatRM(p.socsoEmployee + p.eisEmployee)}</td>
+            <td class="py-3 px-4 text-rose-400 font-semibold">-${formatRM(p.pcb + p.otherDeduction)}</td>
+            <td class="py-3 px-4 text-emerald-400 font-semibold">+${formatRM(p.approvedClaims)}</td>
+            <td class="py-3 px-4 font-extrabold text-emerald-300">${formatRM(p.netPay)}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="openPayslip('${emp.id}')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-bold transition">
+                View Payslip
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="8" class="py-6 text-center text-slate-500 text-xs">No payslip data.</td></tr>`;
+
+      document.getElementById('employee-table-body').innerHTML = state.employees.map(emp => {
+        const tags = [
+          emp.epfEnabled !== false ? 'EPF' : null,
+          emp.socsoEnabled !== false ? 'SOCSO' : null,
+          emp.eisEnabled !== false ? 'EIS' : null
+        ].filter(Boolean).join(', ') || 'None';
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-4 font-semibold text-white">${emp.name} <span class="block text-[11px] text-slate-400">${emp.id}</span></td>
+            <td class="py-3 px-4 text-slate-300">${emp.role} <span class="block text-[11px] text-slate-400">${emp.dept}</span></td>
+            <td class="py-3 px-4 text-slate-200">${formatRM(emp.basic)} + ${formatRM(emp.allowance)}</td>
+            <td class="py-3 px-4"><span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${tags}</span></td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button onclick="startEditEmployee('${emp.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-semibold mr-1">
+                Edit
+              </button>
+              <button onclick="deleteEmployee('${emp.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold">
+                Delete
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" class="py-6 text-center text-slate-500 text-xs">No employees in directory.</td></tr>`;
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
